@@ -125,6 +125,10 @@ Redmantis = MANTIS:New("Red Mantis", "Red SAM", "Red EWR", nil, "red", true)
 Redmantis.autorelocate = true
 Redmantis:Start()
 
+local bluemantis = MANTIS:New("Blue Mantis", "Blue SAM", "Blue EWR", nil, "blue", true)
+bluemantis.autorelocate = true
+bluemantis:Start()
+
 -------------------------------------------------
 -- Zones.lua functions
 -------------------------------------------------
@@ -278,10 +282,10 @@ local rene_level = 0
 function Reneopszone:OnAfterCaptured(From, Event, To, Coalition)
     -- Handle CTLD
     if Coalition == coalition.side.BLUE then
-        Ctld:AddCTLDZone("rene", CTLD.CargoZoneType.UNLOAD, nil, true, false)
-        Ctld:ActivateZone("rene", CTLD.CargoZoneType.UNLOAD)
+        -- Ctld:AddCTLDZone("rene", CTLD.CargoZoneType.UNLOAD, nil, true, false)
+        -- Ctld:ActivateZone("rene", CTLD.CargoZoneType.UNLOAD)
     else
-        Ctld:DeactivateZone("rene", CTLD.CargoZoneType.UNLOAD)
+        -- Ctld:DeactivateZone("rene", CTLD.CargoZoneType.UNLOAD)
         local enemyzones = GetEnemyZones(Opszones)
         local closezones = GetClosestEnemyZone(Rene, enemyzones)
         if #closezones > 0 then
@@ -532,7 +536,7 @@ local function PopulateAirbase(zoneTable, baseName, isAirport)
     SpawnBaseUnits(zoneTable, "rpg_template",      baseName .. " RPGs",     _G["Rpg" .. mn], _G["Rpg" .. mx])
     
     local sa15_tmplt = (baseName == "Beirut") and "sa15m2_template" or "sa15_template"
-    SpawnBaseUnits(zoneTable, sa15_tmplt, baseName .. " SA-15", _G["Sa15" .. mn], _G["Sa15" .. mx])
+    SpawnBaseUnits(zoneTable, sa15_tmplt, "Red SAM SA-15", _G["Sa15" .. mn], _G["Sa15" .. mx])
 end
 
 PopulateAirbase(rene_spawn_zones,   "Rene",   true)
@@ -542,5 +546,166 @@ PopulateAirbase(bassel_spawn_zones, "Bassel", true)
 PopulateAirbase(wujah_spawn_zones,  "Wujah",  true)
 PopulateAirbase(latakia_spawn_zones, "Latakia", false)
 
+-- CHIEF
+
+local redcassq = SQUADRON:New("su25tm_squadron", 1, "Su-25TM CAS Squadron")
+    :SetGrouping(2)
+    :SetModex(300)
+    :SetCallsign(CALLSIGN.Aircraft.Bear)
+    :SetRadio(300)
+    :SetSkill(AI.Skill.EXCELLENT)
+    :SetMissionRange(200)
+    :AddMissionCapability({AUFTRAG.Type.CAS, AUFTRAG.Type.CASENHANCED, AUFTRAG.Type.STRAFING}, 90)
+    :AddMissionCapability({AUFTRAG.Type.ALERT5})
+
+local redseadsq = SQUADRON:New("su34_squadron", 1, "Su-34 SEAD Squadron")
+    :SetGrouping(2)
+    :SetModex(400)
+    :SetCallsign(CALLSIGN.Aircraft.Bear)
+    :SetRadio(400)
+    :SetSkill(AI.Skill.EXCELLENT)
+    :SetMissionRange(200)
+    :AddMissionCapability({AUFTRAG.Type.SEAD}, 90)
+    :AddMissionCapability({AUFTRAG.Type.ALERT5})
+
+local bluecassq = SQUADRON:New("a10c_squadron", 1, "A-10C CAS Squadron")
+    :SetGrouping(2)
+    :SetModex(100)
+    :SetCallsign(CALLSIGN.Aircraft.Hawk)
+    :SetRadio(200)
+    :SetSkill(AI.Skill.EXCELLENT)
+    :SetMissionRange(200)
+    :AddMissionCapability({AUFTRAG.Type.CAS, AUFTRAG.Type.CASENHANCED, AUFTRAG.Type.STRAFING}, 90)
+    :AddMissionCapability({AUFTRAG.Type.ALERT5})
+
+local blueseadsq = SQUADRON:New("f16cm_squadron", 1, "F-16CM SEAD Squadron")
+    :SetGrouping(2)
+    :SetModex(200)
+    :SetCallsign(CALLSIGN.Aircraft.Hawk)
+    :SetRadio(300)
+    :SetSkill(AI.Skill.EXCELLENT)
+    :SetMissionRange(200)
+    :AddMissionCapability({AUFTRAG.Type.SEAD}, 90)
+    :AddMissionCapability({AUFTRAG.Type.ALERT5})
+
+local hatayairwing = AIRWING:New(STATIC:FindByName("Hatay"):GetName(), "Hatay Airwing")
+if hatayairwing == nil then
+end
+hatayairwing:AddSquadron(redcassq)
+local incirlikairwing = AIRWING:New(STATIC:FindByName("Incirlik-1"):GetName(), "Incirlik Airwing")
+if incirlikairwing == nil then
+end
+incirlikairwing:AddSquadron(bluecassq)
+
+local redcasloadout = hatayairwing:NewPayload("su25tm_cas_loadout", 100, {AUFTRAG.Type.CAS, AUFTRAG.Type.CASENHANCED, AUFTRAG.Type.STRAFING}, 80)
+local redseadloadout = hatayairwing:NewPayload("su34_sead_loadout", 100, {AUFTRAG.Type.SEAD}, 80)
+local redcasloadoutmore = TIMER:New(function()
+    hatayairwing:IncreasePayloadAmount(redcasloadout, 10)
+    hatayairwing:IncreasePayloadAmount(redseadloadout, 10)
+end)
+redcasloadoutmore:Start(nil, math.random(600, 800))
+
+local bluecasloadout = incirlikairwing:NewPayload("a10c_cas_loadout", 100, {AUFTRAG.Type.CAS, AUFTRAG.Type.CASENHANCED, AUFTRAG.Type.STRAFING}, 80)
+local blueseadloadout = incirlikairwing:NewPayload("f16cm_sead_loadout", 100, {AUFTRAG.Type.SEAD}, 80)
+local bluecasloadoutmore = TIMER:New(function()
+    incirlikairwing:IncreasePayloadAmount(bluecasloadout, 10)
+    incirlikairwing:IncreasePayloadAmount(blueseadloadout, 10)
+end)
+bluecasloadoutmore:Start(nil, math.random(600, 800))
+
+
+local blueagents = SET_GROUP:New():FilterPrefixes({"Blue EWR", "Blue", "Aerial"}):FilterStart()
+
+local redagents = SET_GROUP:New():FilterPrefixes({"Red EWR", "Red", "Red Aerial"}):FilterStart()
+
+Redchief = CHIEF:New(coalition.side.RED, redagents, "RED CHIEF")
+Redchief:SetTacticalOverviewOn()
+Redchief:SetStrategy(CHIEF.Strategy.TOTALWAR)
+Redchief:AddAirwing(hatayairwing)
+Redchief:__Start(1)
+
+Bluechief = CHIEF:New(coalition.side.BLUE, blueagents, "BLUE CHIEF")
+Bluechief:SetTacticalOverviewOn()
+Bluechief:SetStrategy(CHIEF.Strategy.TOTALWAR)
+Bluechief:AddAirwing(incirlikairwing)
+Bluechief:__Start(1)
+
+for i=1, #Opszones do
+    local opszone = Opszones[i]
+    Redchief:AddOpsZone(opszone)
+    Bluechief:AddOpsZone(opszone)
+end
+
+function Redchief:OnAfterNewContact(From, Event, To, Contact)
+
+    -- Gather info of contact.
+    local ContactName = Redchief:GetContactName(Contact)
+    local ContactType = Redchief:GetContactTypeName(Contact)
+    local ContactThreat = Redchief:GetContactThreatlevel(Contact)
+
+    -- Text message.
+    local text = string.format("Detected NEW contact: Name=%s, Type=%s, Threat Level=%d", ContactName, ContactType,
+        ContactThreat)
+    -- Show message in log file.
+    env.info(text)
+end
+
+function Bluechief:OnAfterNewContact(From, Event, To, Contact)
+
+    -- Gather info of contact.
+    local ContactName = Bluechief:GetContactName(Contact)
+    local ContactType = Bluechief:GetContactTypeName(Contact)
+    local ContactThreat = Bluechief:GetContactThreatlevel(Contact)
+
+    -- Text message.
+    local text = string.format("Detected NEW contact: Name=%s, Type=%s, Threat Level=%d", ContactName, ContactType,
+        ContactThreat)
+    -- Show message in log file.
+    env.info(text)
+    
+end
+
+-- RED AIR (Probably will replace with chief who knows)
+
+Reneredair = EASYGCICAP:New("Rene Red Air", AIRBASE.Syria.Rene_Mouawad, "red", "Red EWR")
+Beirutredair = EASYGCICAP:New("Beirut Red Air", AIRBASE.Syria.Beirut_Rafic_Hariri, "red", "Red EWR")
+Hatayredair = EASYGCICAP:New("Hatay Red Air", AIRBASE.Syria.Hatay, "red", "Red EWR")
+Basselredair = EASYGCICAP:New("Bassel Red Air", AIRBASE.Syria.Bassel_Al_Assad, "red", "Red EWR")
+
+-- Reneredair:AddSquadron("MIG29S Template", "Rene Red Air MIG29S", AIRBASE.Syria.Rene_Mouawad, 20, AI.Skill.HIGH)
+
+local addmoreplanes = TIMER:New(function()
+    Reneredair:AddSquadron("MIG29S Template", "Rene Red Air MIG29S", AIRBASE.Syria.Rene_Mouawad, 2, AI.Skill.HIGH)
+    Beirutredair:AddSquadron("MIG29S Template", "Beirut Red Air MIG29S", AIRBASE.Syria.Beirut_Rafic_Hariri, 2, AI.Skill.HIGH)
+    Hatayredair:AddSquadron("MIG29S Template", "Hatay Red Air MIG29S", AIRBASE.Syria.Hatay, 2, AI.Skill.HIGH)
+    Basselredair:AddSquadron("MIG29S Template", "Bassel Red Air MIG29S", AIRBASE.Syria.Bassel_Al_Assad, 2, AI.Skill.HIGH)
+    env.info("Red Air: Added more MIG-29s to the CAPs")
+end)
+
+addmoreplanes:Start(nil, math.random(1800, 2400))
+-- addmoreplanes:Start(nil, 15)
+
+-- CARGO
+
+-- _SETTINGS:SetPlayerMenuOff()
+
+-- Ctld = CTLD:New(coalition.side.BLUE,{"Cargo","CH.47", "CH%-47","C130", "C.130J", "C%-130J"}, "Cargo Transport")
+-- Ctld.useprefix = true
+-- Ctld.dropcratesanywhere = true
+-- Ctld.forcehoverload = false -- Chinook must-have option
+-- Ctld.enableHercules = false
+-- Ctld.allowcratepickupagain = true
+-- Ctld.nobuildinloadzones = true -- Chinook must-have option
+-- Ctld.movecratesbeforebuild = true -- Chinook must-have option
+-- Ctld.movetroopstowpzone = true
+-- Ctld.enableChinhookGCLoading = true -- Chinook must-have option
+-- Ctld.hoverautoloading = false -- Chinook must-have option
+-- Ctld.enableslingload = true -- Chinook must-have option
+-- Ctld.pilotmustopendoors = true
+-- Ctld.ChinookTroopCircleRadius = 5 -- Radius for troops dropping in a nice circle. Adjust to your planned squad size for the Chinook.
+-- Ctld.validateAndRepositionUnits = true
+-- Ctld:__Start(5)
+
+-- Ctld:AddTroopsCargo("Capture Squad", {"capture_squad"}, 5)
 
 Opszones = { Reneopszone, Beirutopszone, Basselopszone, Hatayopszone, Wujahopszone, Latakiaopszone }

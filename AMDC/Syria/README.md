@@ -19,13 +19,13 @@
 ### - MANTIS Integration ✅
 〔 - Smarter SAM AI. Now SAM's can detect HARM's and react properly.
 
-〔 - SAM's will use the EWR network to theyre advantage. SAM's will not shoot until theyre active then they will activate and shoot at you.
+〔 - SAM's will use the EWR network to theyre advantage. SAM's will not shoot until a target is in range then they will activate and shoot.
 ### - Redair GCICAP ✅
 〔 - Red forces are doing CAP and Intercepts based on the EWR network.
 
-〔 - Enemy aircraft will either do a racetrack pattern around theyre airfiled or a defined zone
+〔 - Enemy aircraft will either do a racetrack pattern around theyre airfield or a defined zone
 
-〔 - Enemy planes will also intercept incoming aircraft.
+〔 - Enemy aircraft will also intercept incoming aircraft.
 
 ### - Supply system 🔨
 
