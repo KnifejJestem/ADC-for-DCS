@@ -27,6 +27,12 @@
 
 〔 - Enemy aircraft will also intercept incoming aircraft.
 
+### - CHIEF Integration ✅
+
+〔 - Dynamic deploying of A2G, A2A, G2G units by both Red & Blue forces.
+
+〔 - It is still DCS AI so be sure to not use the blue forces to ur advantage. They will troll you and not do theyre work.
+
 ### - Supply system 🔨
 
 〔 - Not yet decided on the solution here.
@@ -34,10 +40,6 @@
 ### - CTLD Integration 🔨
 
 〔 - Deploying capture squads/airport defenses and transporting supply.
-
-### - CHIEF Integration 🔨
-
-〔 - Dynamic deploying of A2G, A2A, G2G units by both Red & Blue forces.
 
 ### - Moving frontline/borders 🔨
 

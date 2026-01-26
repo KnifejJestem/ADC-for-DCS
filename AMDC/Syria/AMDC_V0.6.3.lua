@@ -588,14 +588,27 @@ local blueseadsq = SQUADRON:New("f16cm_squadron", 1, "F-16CM SEAD Squadron")
     :AddMissionCapability({AUFTRAG.Type.SEAD}, 90)
     :AddMissionCapability({AUFTRAG.Type.ALERT5})
 
+local bluecapsq = SQUADRON:New("fa18c_squadron", 1, "F/A-18C CAP Squadron")
+    :SetGrouping(2)
+    :SetModex(300)
+    :SetCallsign(CALLSIGN.Aircraft.Hawk)
+    :SetRadio(400)
+    :SetSkill(AI.Skill.EXCELLENT)
+    :SetMissionRange(200)
+    :AddMissionCapability({AUFTRAG.Type.CAP}, 90)
+    :AddMissionCapability({AUFTRAG.Type.ALERT5})
+
 local hatayairwing = AIRWING:New(STATIC:FindByName("Hatay"):GetName(), "Hatay Airwing")
 if hatayairwing == nil then
 end
 hatayairwing:AddSquadron(redcassq)
+hatayairwing:AddSquadron(redseadsq)
 local incirlikairwing = AIRWING:New(STATIC:FindByName("Incirlik-1"):GetName(), "Incirlik Airwing")
 if incirlikairwing == nil then
 end
 incirlikairwing:AddSquadron(bluecassq)
+incirlikairwing:AddSquadron(blueseadsq)
+incirlikairwing:AddSquadron(bluecapsq)
 
 local redcasloadout = hatayairwing:NewPayload("su25tm_cas_loadout", 100, {AUFTRAG.Type.CAS, AUFTRAG.Type.CASENHANCED, AUFTRAG.Type.STRAFING}, 80)
 local redseadloadout = hatayairwing:NewPayload("su34_sead_loadout", 100, {AUFTRAG.Type.SEAD}, 80)
@@ -607,9 +620,11 @@ redcasloadoutmore:Start(nil, math.random(600, 800))
 
 local bluecasloadout = incirlikairwing:NewPayload("a10c_cas_loadout", 100, {AUFTRAG.Type.CAS, AUFTRAG.Type.CASENHANCED, AUFTRAG.Type.STRAFING}, 80)
 local blueseadloadout = incirlikairwing:NewPayload("f16cm_sead_loadout", 100, {AUFTRAG.Type.SEAD}, 80)
+local bluecaploadout = incirlikairwing:NewPayload("fa18c_cap_loadout", 100, {AUFTRAG.Type.CAP}, 80)
 local bluecasloadoutmore = TIMER:New(function()
     incirlikairwing:IncreasePayloadAmount(bluecasloadout, 10)
     incirlikairwing:IncreasePayloadAmount(blueseadloadout, 10)
+    incirlikairwing:IncreasePayloadAmount(bluecaploadout, 10)
 end)
 bluecasloadoutmore:Start(nil, math.random(600, 800))
 
@@ -632,8 +647,8 @@ Bluechief:__Start(1)
 
 for i=1, #Opszones do
     local opszone = Opszones[i]
-    Redchief:AddOpsZone(opszone)
-    Bluechief:AddOpsZone(opszone)
+    Redchief:AddStrategicZone(opszone)
+    Bluechief:AddStrategicZone(opszone)
 end
 
 function Redchief:OnAfterNewContact(From, Event, To, Contact)
@@ -687,25 +702,25 @@ addmoreplanes:Start(nil, math.random(1800, 2400))
 
 -- CARGO
 
--- _SETTINGS:SetPlayerMenuOff()
+_SETTINGS:SetPlayerMenuOff()
 
--- Ctld = CTLD:New(coalition.side.BLUE,{"Cargo","CH.47", "CH%-47","C130", "C.130J", "C%-130J"}, "Cargo Transport")
--- Ctld.useprefix = true
--- Ctld.dropcratesanywhere = true
--- Ctld.forcehoverload = false -- Chinook must-have option
--- Ctld.enableHercules = false
--- Ctld.allowcratepickupagain = true
--- Ctld.nobuildinloadzones = true -- Chinook must-have option
--- Ctld.movecratesbeforebuild = true -- Chinook must-have option
--- Ctld.movetroopstowpzone = true
--- Ctld.enableChinhookGCLoading = true -- Chinook must-have option
--- Ctld.hoverautoloading = false -- Chinook must-have option
--- Ctld.enableslingload = true -- Chinook must-have option
--- Ctld.pilotmustopendoors = true
--- Ctld.ChinookTroopCircleRadius = 5 -- Radius for troops dropping in a nice circle. Adjust to your planned squad size for the Chinook.
--- Ctld.validateAndRepositionUnits = true
--- Ctld:__Start(5)
+Ctld = CTLD:New(coalition.side.BLUE,{"Cargo","CH.47", "CH%-47","C130", "C.130J", "C%-130J"}, "Cargo Transport")
+Ctld.useprefix = true
+Ctld.dropcratesanywhere = true
+Ctld.forcehoverload = false -- Chinook must-have option
+Ctld.enableHercules = false
+Ctld.allowcratepickupagain = true
+Ctld.nobuildinloadzones = true -- Chinook must-have option
+Ctld.movecratesbeforebuild = true -- Chinook must-have option
+Ctld.movetroopstowpzone = true
+Ctld.enableChinhookGCLoading = true -- Chinook must-have option
+Ctld.hoverautoloading = false -- Chinook must-have option
+Ctld.enableslingload = true -- Chinook must-have option
+Ctld.pilotmustopendoors = true
+Ctld.ChinookTroopCircleRadius = 5 -- Radius for troops dropping in a nice circle. Adjust to your planned squad size for the Chinook.
+Ctld.validateAndRepositionUnits = true
+Ctld:__Start(5)
 
--- Ctld:AddTroopsCargo("Capture Squad", {"capture_squad"}, 5)
+Ctld:AddTroopsCargo("Capture Squad", {"capture_squad"}, 5)
 
 Opszones = { Reneopszone, Beirutopszone, Basselopszone, Hatayopszone, Wujahopszone, Latakiaopszone }
