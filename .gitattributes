@@ -1,0 +1,28 @@
+# DCS .miz files - Git filter configuration
+# This enables transparent version control of .miz files
+# Run: scripts/setup_git_filters.sh to configure
+
+*.miz filter=miz diff=miz merge=binary -text
+
+# Optional: Track unpacked directories explicitly (alternative to filters)
+# *_unpacked/ text
+# *_unpacked/** text
+# *_unpacked/mission text
+# *_unpacked/*.lua text
+# *_unpacked/*.json text
+# *_unpacked/*.txt text
+
+# Binary files in .miz that shouldn't be diffed
+*.miz binary
+*.dds binary
+*.tga binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.bmp binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.lua binary
+*.json binary
+*.txt binary
