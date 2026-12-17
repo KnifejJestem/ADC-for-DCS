@@ -9,4 +9,9 @@ assert(loadfile(amdcdir .. "AMDC_V" .. ver .. ".lua"))()
 TIMER:New(function()
   assert(loadfile(amdcdir .. "DebugTools.lua"))()
 end):Start(10)
-assert(loadfile(amdcdir .. "AMDC_V" .. ver .. ".lua"))()
+
+-- Load Dynamic Frontline System (after DebugTools)
+-- Set DYNAMIC_FRONTLINE_CONFIG.enabled = false to disable
+TIMER:New(function()
+  assert(loadfile(amdcdir .. "DynamicFrontline.lua"))()
+end):Start(15)
