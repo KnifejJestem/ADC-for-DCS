@@ -1,0 +1,30 @@
+# DCS .miz file handling
+# Clean filter: .miz (working dir) -> unpacked dir (git index)
+# Smudge filter: unpacked dir (git index) -> .miz (working dir)
+*.miz filter=miz diff=miz merge=binary
+
+# Text files in unpacked missions - ensure LF line endings
+mission_unpacked/**/* text eol=lf
+mission_unpacked/**/*.lua text eol=lf
+mission_unpacked/**/*.json text eol=lf
+mission_unpacked/**/*.txt text eol=lf
+mission_unpacked/**/*.csv text eol=lf
+mission_unpacked/**/*.ini text eol=lf
+mission_unpacked/**/*.cfg text eol=lf
+mission_unpacked/**/*.xml text eol=lf
+mission_unpacked/**/*.html text eol=lf
+mission_unpacked/**/*.css text eol=lf
+mission_unpacked/**/*.js text eol=lf
+mission_unpacked/**/*.md text eol=lf
+
+# Binary files in unpacked missions - don't diff
+mission_unpacked/**/*.png binary
+mission_unpacked/**/*.jpg binary
+mission_unpacked/**/*.jpeg binary
+mission_unpacked/**/*.bmp binary
+mission_unpacked/**/*.tga binary
+mission_unpacked/**/*.dds binary
+mission_unpacked/**/*.ogg binary
+mission_unpacked/**/*.wav binary
+mission_unpacked/**/*.mp3 binary
+mission_unpacked/**/*.pdf binary
