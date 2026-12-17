@@ -1,0 +1,187 @@
+{
+    "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+    "diagnostics": {
+        "globals": [
+            "DCS",
+            "Mission",
+            "coalition",
+            "country",
+            "Group",
+            "Unit",
+            "StaticObject",
+            "Weapon",
+            "Airbase",
+            "controller",
+            "timer",
+            "trigger",
+            "mist",
+            "moose",
+            "MOOSE",
+            "BASE",
+            "SET_BASE",
+            "SET_GROUP",
+            "SET_UNIT",
+            "SET_STATIC",
+            "SET_CLIENT",
+            "SET_AIRBASE",
+            "SET_CARGO",
+            "GROUP",
+            "UNIT",
+            "STATIC",
+            "CLIENT",
+            "AIRBASE",
+            "CARGO",
+            "ZONE",
+            "ZONE_BASE",
+            "ZONE_RADIUS",
+            "ZONE_POLYGON",
+            "ZONE_UNIT",
+            "ZONE_GROUP",
+            "ZONE_AIRBASE",
+            "AI",
+            "AI_A2A",
+            "AI_A2G",
+            "AI_AIR",
+            "AI_GROUND",
+            "AI_NAVAL",
+            "TASK_A2A",
+            "TASK_A2G",
+            "OPS",
+            "OPSGROUP",
+            "OPSZONE",
+            "OPSFLIGHT",
+            "OPSTASK",
+            "WAREHOUSE",
+            "AIRWING",
+            "SQUADRON",
+            "FLIGHTGROUP",
+            "RANGE",
+            "TARGET",
+            "SCORING",
+            "MENU",
+            "MENU_BASE",
+            "MENU_COMMAND",
+            "MENU_MISSION",
+            "MENU_COALITION",
+            "MENU_GROUP",
+            "MESSAGE",
+            "SMOKE",
+            "FLARE",
+            "MARKER",
+            "SCHEDULER",
+            "UTILS",
+            "STRING",
+            "TABLE",
+            "MATH",
+            "OS",
+            "IO",
+            "DEBUG"
+        ],
+        "disable": [
+            "lowercase-global",
+            "undefined-global",
+            "unused-local",
+            "unused-function",
+            "trailing-space",
+            "redefined-local"
+        ]
+    },
+    "workspace": {
+        "ignoreDir": [
+            ".git",
+            "node_modules",
+            ".vscode",
+            ".idea",
+            "LUA_Libraries/Moose_Include-2.9.15a/Moose_Include_Static",
+            "AMDC/Syria"
+        ],
+        "maxPreload": 10000,
+        "preloadFileSize": 10000
+    },
+    "files": {
+        "maxSize": 10000
+    },
+    "Lua": {
+        "runtime": {
+            "version": "Lua 5.1",
+            "path": [
+                "?.lua",
+                "?/init.lua",
+                "scripts/?.lua",
+                "LUA_Libraries/?.lua",
+                "AMDC/?.lua"
+            ]
+        },
+        "workspace": {
+            "library": [
+                "LUA_Libraries",
+                "AMDC"
+            ],
+            "checkThirdParty": false
+        },
+        "diagnostics": {
+            "enable": true,
+            "globals": [
+                "DCS",
+                "Mission",
+                "coalition",
+                "country",
+                "Group",
+                "Unit",
+                "StaticObject",
+                "Weapon",
+                "Airbase",
+                "controller",
+                "timer",
+                "trigger",
+                "mist",
+                "moose",
+                "MOOSE"
+            ]
+        },
+        "telemetry": {
+            "enable": false
+        },
+        "format": {
+            "enable": true,
+            "defaultConfig": {
+                "indent_style": "space",
+                "indent_size": "4",
+                "continuation_indent_size": "4",
+                "quote_style": "double",
+                "call_arg_parentheses": "remove",
+                "space_before_function_call_open_parenthesis": "none",
+                "space_inside_function_call_parentheses": "none",
+                "space_inside_square_brackets": "none",
+                "space_inside_table_brackets": "none",
+                "space_around_table_field_assign": "none",
+                "space_around_math_operator": "space",
+                "space_after_comma": "space",
+                "space_before_comma": "none",
+                "trailing_table_separator": "smart",
+                "align_table_field": "none",
+                "align_function_params": "false",
+                "align_array_table": "false"
+            }
+        },
+        "hint": {
+            "enable": true,
+            "arrayIndex": "Auto",
+            "await": true,
+            "paramName": "All",
+            "paramType": true,
+            "semicolon": "SameLine",
+            "setType": true
+        },
+        "completion": {
+            "enable": true,
+            "callSnippet": "Replace",
+            "keywordSnippet": "Replace",
+            "displayContext": 5,
+            "workspaceWord": true
+        },
+        "signatureHelp": {
+            "enable": true
+        }
+    }
+}

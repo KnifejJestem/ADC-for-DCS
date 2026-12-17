@@ -1,0 +1,21 @@
+{
+  "lsp": {
+    "lua-language-server": {
+      "settings": {
+        "Lua": {
+          "workspace": {
+            "ignoreDir": [
+              "LUA_Libraries/Moose_Include-2.9.15a/Moose_Include_Static",
+              "AMDC/Syria"
+            ],
+            "maxPreload": 10000,
+            "preloadFileSize": 10000
+          },
+          "files": {
+            "maxSize": 10000
+          }
+        }
+      }
+    }
+  }
+}
