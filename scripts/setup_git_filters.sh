@@ -36,20 +36,23 @@ fi
 # Make sure it's executable (no-op on Windows but harmless)
 chmod +x "$TOOL_PATH"
 
+# Use relative path from repo root (works cross-platform)
+REL_TOOL_PATH="scripts/miz_tool.py"
+
 # Configure clean filter (working dir -> index)
-git config filter.miz.clean "$PYTHON_CMD \"$TOOL_PATH\" clean %f"
+git config filter.miz.clean "$PYTHON_CMD \"$REL_TOOL_PATH\" clean %f"
 
 # Configure smudge filter (index -> working dir)
-git config filter.miz.smudge "$PYTHON_CMD \"$TOOL_PATH\" smudge %f"
+git config filter.miz.smudge "$PYTHON_CMD \"$REL_TOOL_PATH\" smudge %f"
 
 # Optional: Custom diff for mission files (shows Lua table diffs)
-git config diff.miz.textconv "$PYTHON_CMD \"$TOOL_PATH\" diff %f"
+git config diff.miz.textconv "$PYTHON_CMD \"$REL_TOOL_PATH\" diff"
 
 echo ""
 echo "[OK] Git filters configured:"
-echo "  filter.miz.clean  = $PYTHON_CMD $TOOL_PATH clean %f"
-echo "  filter.miz.smudge = $PYTHON_CMD $TOOL_PATH smudge %f"
-echo "  diff.miz.textconv = $PYTHON_CMD $TOOL_PATH diff %f"
+echo "  filter.miz.clean  = $PYTHON_CMD $REL_TOOL_PATH clean %f"
+echo "  filter.miz.smudge = $PYTHON_CMD $REL_TOOL_PATH smudge %f"
+echo "  diff.miz.textconv = $PYTHON_CMD $REL_TOOL_PATH diff"
 echo ""
 echo "Usage:"
 echo "  git add mission.miz        # Auto-unpacks to mission_unpacked/"

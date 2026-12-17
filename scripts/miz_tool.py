@@ -289,111 +289,165 @@ class MizTool:
 
 
 # ============================================================
-# Git Filter Interface (clean/smudge)
+# Git Filter Interface (clean/smudge/diff)
 # ============================================================
 
 
 def git_clean(miz_path: str) -> int:
     """
-    Git clean filter: convert .miz (working dir) -> unpacked dir (git index).
-    Called when staging files (git add).
+    Git clean filter: pass-through for .miz files.
+    Stores the .miz file as-is in Git index.
+    Also computes and outputs SHA256 for verification.
     """
     miz_file = Path(miz_path)
     if not miz_path.endswith(".miz"):
         print(f"clean: Not a .miz file: {miz_path}", file=sys.stderr)
         return 1
 
-    # Create temp directory for unpacking
-    with tempfile.TemporaryDirectory(prefix="miz_clean_") as tmpdir:
-        work_dir = Path(tmpdir) / f"{miz_file.stem}_unpacked"
-        tool = MizTool(miz_file, work_dir)
+    if not miz_file.exists():
+        print(f"clean: File not found: {miz_path}", file=sys.stderr)
+        return 1
 
-        if not tool.unpack(force=True):
-            return 1
+    # Pass through the file content to stdout (what gets stored in Git index)
+    # Also compute hash for verification
+    h = hashlib.sha256()
+    with open(miz_file, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            h.update(chunk)
+            sys.stdout.buffer.write(chunk)
 
-        # Output the unpacked directory path to stdout
-        # Git expects the clean filter to output the content to store in index
-        # But we want to store the directory structure, so we use a different approach:
-        # We'll use the filter to trigger unpacking, and .gitattributes handles the rest
-        print(str(work_dir))
-        return 0
+    # Output hash to stderr for debugging (not captured by Git)
+    print(f"clean: {miz_file.name} SHA256={h.hexdigest()}", file=sys.stderr)
+    return 0
 
 
 def git_smudge(miz_path: str) -> int:
     """
-    Git smudge filter: convert unpacked dir (git index) -> .miz (working dir).
-    Called when checking out files (git checkout, git clone).
+    Git smudge filter: pass-through for .miz files.
+    Reads .miz content from stdin (from Git index) and writes to stdout (working tree).
     """
     miz_file = Path(miz_path)
     if not miz_path.endswith(".miz"):
         print(f"smudge: Not a .miz file: {miz_path}", file=sys.stderr)
         return 1
 
-    # The unpacked directory should exist alongside the .miz
-    work_dir = miz_file.parent / f"{miz_file.stem}_unpacked"
-    tool = MizTool(miz_file, work_dir)
-
-    if not tool.repack():
+    # Pass through from stdin to stdout
+    # Git feeds the blob content from index to stdin
+    try:
+        data = sys.stdin.buffer.read()
+        sys.stdout.buffer.write(data)
+        print(f"smudge: {miz_file.name} written ({len(data)} bytes)", file=sys.stderr)
+        return 0
+    except Exception as e:
+        print(f"smudge error: {e}", file=sys.stderr)
         return 1
 
-    return 0
+
+def git_diff(miz_path: str) -> int:
+    """
+    Git diff textconv: convert .miz to text for diffing.
+    Reads .miz file from path, outputs pretty-printed mission file to stdout.
+    """
+    try:
+        miz_file = Path(miz_path)
+        if not miz_file.exists():
+            print(f"diff: File not found: {miz_path}", file=sys.stderr)
+            return 1
+        
+        # Unpack to temp directory
+        with tempfile.TemporaryDirectory(prefix="miz_diff_") as tmpdir:
+            work_dir = Path(tmpdir) / "unpacked"
+            tool = MizTool(miz_file, work_dir)
+            
+            if not tool.unpack(force=True):
+                return 1
+            
+            # Output the pretty-printed mission file
+            mission_file = work_dir / "mission"
+            if mission_file.exists():
+                content = mission_file.read_text(encoding="utf-8", errors="replace")
+                sys.stdout.write(content)
+            else:
+                # Fallback: list files in archive
+                sys.stdout.write(f"# .miz archive: {miz_path}\n")
+                sys.stdout.write("# No mission file found\n")
+                
+        return 0
+    except Exception as e:
+        print(f"diff error: {e}", file=sys.stderr)
+        return 1
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="DCS .miz file unpacker/repacker for Git"
+        description="DCS .miz file unpacker/repacker for Git",
+        add_help=False
     )
-    parser.add_argument("miz_file", help="Path to .miz file")
-    parser.add_argument(
-        "--work-dir", "-w", help="Working directory (default: <miz>_unpacked)"
-    )
-    parser.add_argument(
-        "--force", "-f", action="store_true", help="Overwrite existing work directory"
-    )
-
-    subparsers = parser.add_subparsers(dest="command", required=True)
-
-    # Unpack command
-    unpack_parser = subparsers.add_parser("unpack", help="Unpack .miz to directory")
-
-    # Repack command
-    repack_parser = subparsers.add_parser("repack", help="Repack directory to .miz")
-    repack_parser.add_argument(
-        "--output", "-o", help="Output .miz path (default: overwrite original)"
-    )
-
-    # Status command
-    status_parser = subparsers.add_parser(
-        "status", help="Show status of unpacked files"
-    )
-
-    # Git filter commands
-    clean_parser = subparsers.add_parser(
-        "clean", help="Git clean filter (working dir -> index)"
-    )
-    smudge_parser = subparsers.add_parser(
-        "smudge", help="Git smudge filter (index -> working dir)"
-    )
-
-    args = parser.parse_args()
-
-    miz_path = Path(args.miz_file)
-    work_dir = Path(args.work_dir) if args.work_dir else None
-
-    if args.command == "clean":
+    
+    # Support both calling conventions:
+    # 1. miz_tool.py <path> <command> (original)
+    # 2. miz_tool.py <command> <path> (Git filter format)
+    
+    # First, check if first arg is a known command
+    known_commands = {"unpack", "repack", "status", "clean", "smudge", "diff", "-h", "--help"}
+    
+    if len(sys.argv) > 1 and sys.argv[1] in known_commands:
+        # Git format: miz_tool.py <command> <path>
+        command = sys.argv[1]
+        miz_file = sys.argv[2] if len(sys.argv) > 2 else None
+        remaining_args = sys.argv[3:]
+    else:
+        # Original format: miz_tool.py <path> <command>
+        if len(sys.argv) < 3:
+            parser.print_help()
+            sys.exit(1)
+        miz_file = sys.argv[1]
+        command = sys.argv[2]
+        remaining_args = sys.argv[3:]
+    
+    if not miz_file:
+        print("Error: .miz file path required", file=sys.stderr)
+        sys.exit(1)
+    
+    miz_path = Path(miz_file)
+    work_dir = None
+    force = False
+    output = None
+    
+    # Parse remaining args
+    i = 0
+    while i < len(remaining_args):
+        arg = remaining_args[i]
+        if arg in ("-w", "--work-dir"):
+            work_dir = Path(remaining_args[i + 1])
+            i += 2
+        elif arg in ("-f", "--force"):
+            force = True
+            i += 1
+        elif arg in ("-o", "--output"):
+            output = Path(remaining_args[i + 1])
+            i += 2
+        elif arg in ("-h", "--help"):
+            parser.print_help()
+            sys.exit(0)
+        else:
+            i += 1
+    
+    if command == "clean":
         sys.exit(git_clean(str(miz_path)))
-    elif args.command == "smudge":
+    elif command == "smudge":
         sys.exit(git_smudge(str(miz_path)))
-    elif args.command == "unpack":
+    elif command == "diff":
+        sys.exit(git_diff(str(miz_path)))
+    elif command == "unpack":
         tool = MizTool(miz_path, work_dir)
-        success = tool.unpack(force=args.force)
+        success = tool.unpack(force=force)
         sys.exit(0 if success else 1)
-    elif args.command == "repack":
+    elif command == "repack":
         tool = MizTool(miz_path, work_dir)
-        output = Path(args.output) if args.output else None
         success = tool.repack(output)
         sys.exit(0 if success else 1)
-    elif args.command == "status":
+    elif command == "status":
         tool = MizTool(miz_path, work_dir)
         status = tool.status()
         if "error" in status:
@@ -415,6 +469,9 @@ def main():
             print("\nMissing files:")
             for f in status["missing"]:
                 print(f"  D {f}")
+    else:
+        print(f"Unknown command: {command}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

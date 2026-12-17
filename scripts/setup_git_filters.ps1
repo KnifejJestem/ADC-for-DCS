@@ -44,17 +44,21 @@ if (-not (Test-Path $toolPath)) {
 }
 
 # Configure Git filters using the detected Python command
-# Use forward slashes in git config (works cross-platform)
-$pythonCmd = "$($python.Command) `"$toolPath`""
+# Use relative path from repo root (works cross-platform)
+$relToolPath = "scripts/miz_tool.py"
+$cmdParts = $python.Command -split ' '
+$pythonExe = $cmdParts[0]
+$pythonArgs = $cmdParts[1..($cmdParts.Count - 1)] -join ' '
+$pythonCmd = "$pythonExe $pythonArgs $relToolPath"
 
 git config filter.miz.clean "$pythonCmd clean %f"
 git config filter.miz.smudge "$pythonCmd smudge %f"
-git config diff.miz.textconv "$pythonCmd diff %f"
+git config diff.miz.textconv "$pythonCmd diff"
 
 Write-Host "`n[OK] Git filters configured:"
 Write-Host "  filter.miz.clean  = $pythonCmd clean %f"
 Write-Host "  filter.miz.smudge = $pythonCmd smudge %f"
-Write-Host "  diff.miz.textconv = $pythonCmd diff %f"
+Write-Host "  diff.miz.textconv = $pythonCmd diff"
 Write-Host ""
 Write-Host "Usage:"
 Write-Host "  git add mission.miz        # Auto-unpacks to mission_unpacked/"
