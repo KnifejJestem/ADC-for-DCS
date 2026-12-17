@@ -1,0 +1,71 @@
+{
+  "miz_file": "AMDC_V0.4.3.miz",
+  "miz_size": 2158261,
+  "miz_sha256": "c57cc8bf1f1256b4cd04ce0a6b571582b208d8083893d30c9c180f5aad0dc4bc",
+  "files": [
+    {
+      "path": "mission",
+      "size": 253434,
+      "compress_size": 26296,
+      "crc32": 545948220,
+      "is_text": true,
+      "sha256": "d96de13f90bdccb354fa332fb29700b1e8b6e0e5e06b6b692e3cac2c75d7934e"
+    },
+    {
+      "path": "l10n/DEFAULT/dictionary",
+      "size": 330,
+      "compress_size": 158,
+      "crc32": 3221175347,
+      "is_text": true,
+      "sha256": "c63418b98f9ecaba3c43e002d10b479ced9b326fe438051a3f6bcf39a274bf2e"
+    },
+    {
+      "path": "l10n/DEFAULT/mapResource",
+      "size": 129,
+      "compress_size": 100,
+      "crc32": 272218205,
+      "is_text": true,
+      "sha256": "9d52d56c60df26eab5cf2d52c906125aea0bbeb61907ab3ef1719255512088e4"
+    },
+    {
+      "path": "warehouses",
+      "size": 371132,
+      "compress_size": 15345,
+      "crc32": 784700413,
+      "is_text": true,
+      "sha256": "0a6a875d21b77d031ca5ee2e6cb233a48c31cf06128cc60e2665be0903723cfb"
+    },
+    {
+      "path": "options",
+      "size": 15702,
+      "compress_size": 4313,
+      "crc32": 585232743,
+      "is_text": true,
+      "sha256": "d78edabee2e9a472548d6f4145766134f5202de3cef055908a37c1d67d653744"
+    },
+    {
+      "path": "l10n/DEFAULT/beaconsilent.ogg",
+      "size": 9400,
+      "compress_size": 3280,
+      "crc32": 3415766433,
+      "is_text": false,
+      "sha256": "06dd605adbf82d4cec3d1cb2f959f7561a01fed36ccef655c10a068fe9191497"
+    },
+    {
+      "path": "l10n/DEFAULT/Moose_2.9.15a.lua",
+      "size": 10959808,
+      "compress_size": 2107730,
+      "crc32": 2738750210,
+      "is_text": true,
+      "sha256": "b8d661e940e510cfbf0bc21b10abdc4c53fc98161c2aa7387acebecff11f8f59"
+    },
+    {
+      "path": "theatre",
+      "size": 5,
+      "compress_size": 7,
+      "crc32": 1985581070,
+      "is_text": true,
+      "sha256": "cf6ac29be1f71a0153bb4042354bc8b19c237744be460c0a43ba52eec1eca3fe"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+mapResource = 
+{
+	["ResKey_Action_6"] = "Moose(3).lua",
+	["ResKey_Action_10"] = "beaconsilent.ogg",
+} -- end of mapResource
