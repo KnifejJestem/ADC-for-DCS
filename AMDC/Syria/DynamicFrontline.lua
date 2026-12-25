@@ -538,71 +538,69 @@ function DynamicFrontline.GenerateCASMissions(borderSegments)
     local sideKey = side == coalition.side.BLUE and "blue" or "red"
     local activeCount = #DynamicFrontline.casMissions[sideKey]
     
-    if activeCount >= casConfig.maxActiveCAS then
+    if activeCount < casConfig.maxActiveCAS then
+      -- Find border segments where this side is defending
+      local defenseSegments = {}
+      for _, segment in ipairs(borderSegments) do
+        local isDefending = (segment.ownerA == side) or (segment.ownerB == side)
+        if isDefending then
+          table.insert(defenseSegments, segment)
+        end
+      end
+      
+      if #defenseSegments > 0 then
+        -- Pick a segment needing support (prioritize ones with enemy nearby)
+        local segment = defenseSegments[math.random(1, #defenseSegments)]
+        
+        -- Spawn CAS flight
+        local templateName = casConfig.casTemplates[sideKey]
+        local template = GROUP:FindByName(templateName)
+        
+        if template then
+          -- Spawn behind friendly lines
+          local spawnZoneName = segment.ownerA == side and segment.zoneA .. "_spawn-1" or segment.zoneB .. "_spawn-1"
+          local spawnZone = ZONE:FindByName(spawnZoneName)
+          
+          if not spawnZone then
+            spawnZone = ZONE:FindByName(segment.ownerA == side and segment.zoneA or segment.zoneB)
+          end
+          
+          if spawnZone then
+            local casAlias = string.format("CAS_%s_%d", sideKey, math.random(1000, 9999))
+            local casGroup = SPAWN:NewWithAlias(templateName, casAlias)
+              :InitCoalition(side)
+              :SpawnFromPointVec3(spawnZone:GetPointVec3())
+          
+            if casGroup then
+              -- Assign CAS task to attack enemy units near border
+              local targetCoord = segment.midPoint
+              local task = AUFTRAG:NewCAS(targetCoord, 5000) -- 5km radius
+              task:SetMissionRange(100000)
+              task:SetMissionSpeed(300)
+              
+              local armyGroup = ARMYGROUP:New(casGroup)
+              if armyGroup then
+                armyGroup:AddMission(task)
+              end
+              
+              table.insert(DynamicFrontline.casMissions[sideKey], {
+                group = casGroup,
+                targetSegment = segment,
+                spawnTime = timer.getTime(),
+              })
+              
+              dprint(3, "Launched %s CAS mission to support %s", sideKey, segment.zoneA .. "/" .. segment.zoneB)
+            end
+          else
+            dprint(2, "No spawn zone found for CAS %s", sideKey)
+          end
+        else
+          dprint(2, "CAS template not found: %s", templateName)
+        end
+      end
+    else
       dprint(3, "%s CAS limit reached (%d/%d)", sideKey, activeCount, casConfig.maxActiveCAS)
-      goto continue
     end
-    
-    -- Find border segments where this side is defending
-    local defenseSegments = {}
-    for _, segment in ipairs(borderSegments) do
-      local isDefending = (segment.ownerA == side) or (segment.ownerB == side)
-      if isDefending then
-        table.insert(defenseSegments, segment)
-      end
-    end
-    
-    if #defenseSegments == 0 then goto continue end
-    
-    -- Pick a segment needing support (prioritize ones with enemy nearby)
-    local segment = defenseSegments[math.random(1, #defenseSegments)]
-    
-    -- Spawn CAS flight
-    local templateName = casConfig.casTemplates[sideKey]
-    local template = GROUP:FindByName(templateName)
-    
-    if not template then
-      dprint(2, "CAS template not found: %s", templateName)
-      goto continue
-    end
-    
-    -- Spawn behind friendly lines
-    local spawnZoneName = segment.ownerA == side and segment.zoneA .. "_spawn-1" or segment.zoneB .. "_spawn-1"
-    local spawnZone = ZONE:FindByName(spawnZoneName)
-    
-    if not spawnZone then
-      spawnZone = ZONE:FindByName(segment.ownerA == side and segment.zoneA or segment.zoneB)
-    end
-    
-    if not spawnZone then goto continue end
-    
-    local casAlias = string.format("CAS_%s_%d", sideKey, math.random(1000, 9999))
-    local casGroup = SPAWN:NewWithAlias(templateName, casAlias)
-      :InitCoalition(side)
-      :SpawnFromPointVec3(spawnZone:GetPointVec3())
-    
-    if casGroup then
-      -- Assign CAS task to attack enemy units near border
-      local targetCoord = segment.midPoint
-      local task = AUFTRAG:NewCAS(targetCoord, 5000) -- 5km radius
-      task:SetMissionRange(100000)
-      task:SetMissionSpeed(300)
-      
-      local armyGroup = ARMYGROUP:New(casGroup)
-      if armyGroup then
-        armyGroup:AddMission(task)
-      end
-      
-      table.insert(DynamicFrontline.casMissions[sideKey], {
-        group = casGroup,
-        targetSegment = segment,
-        spawnTime = timer.getTime(),
-      })
-      
-      dprint(3, "Launched %s CAS mission to support %s", sideKey, segment.zoneA .. "/" .. segment.zoneB)
-    end
-    
-    ::continue::
   end
 end
 
