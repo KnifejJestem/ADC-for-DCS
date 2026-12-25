@@ -645,15 +645,17 @@ local function buildRadioMenu()
   addCommand(utilMenu, "Print Mission Time", function() dprint(3, "Mission Time: %.0fs", timer.getTime()) end)
   addCommand(utilMenu, "Print All Groups", function()
     dprint(3, "=== ALL GROUPS ===")
-    for _, group in pairs(GROUP.GetAll()) do
+    local setGroup = SET_GROUP:New():FilterStart()
+    setGroup:ForEach(function(group)
       dprint(3, "  %s | %s | Units: %d", group:GetName(), group:GetCoalition() == coalition.side.BLUE and "BLUE" or "RED", #group:GetUnits())
-    end
+    end)
   end)
   addCommand(utilMenu, "Print All Units", function()
     dprint(3, "=== ALL UNITS ===")
-    for _, unit in pairs(UNIT.GetAll()) do
+    local setUnit = SET_UNIT:New():FilterStart()
+    setUnit:ForEach(function(unit)
       dprint(3, "  %s | %s | %s", unit:GetName(), unit:GetTypeName(), unit:GetCoalition() == coalition.side.BLUE and "BLUE" or "RED")
-    end
+    end)
   end)
   
   dprint(3, "Debug radio menu created: %s", DEBUG_CONFIG.radioMenuName)

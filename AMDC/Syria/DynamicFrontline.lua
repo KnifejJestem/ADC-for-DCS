@@ -114,7 +114,8 @@ end
 
 local function getPlayerUnits()
   local units = {}
-  for _, group in pairs(GROUP.GetAll()) do
+  local setGroup = SET_GROUP:New():FilterStart()
+  setGroup:ForEach(function(group)
     if group:IsPlayer() then
       for _, unit in ipairs(group:GetUnits()) do
         if unit:IsAlive() then
@@ -122,7 +123,7 @@ local function getPlayerUnits()
         end
       end
     end
-  end
+  end)
   return units
 end
 
@@ -705,7 +706,9 @@ function DynamicFrontline.OptimizeMissionStart()
   -- Keep only: player groups, template groups, CTLD groups
   local essentialPrefixes = {"template", "cargo", "CTLD", "player", "Player"}
   
-  for _, group in pairs(GROUP.GetAll()) do
+  -- Use MOOSE SET_GROUP to iterate all groups (GROUP.GetAll() does not exist in Lua 5.1)
+  local setGroup = SET_GROUP:New():FilterStart()
+  setGroup:ForEach(function(group)
     local name = group:GetName()
     local isEssential = false
     
@@ -723,7 +726,7 @@ function DynamicFrontline.OptimizeMissionStart()
         group:Destroy()
       end
     end
-  end
+  end)
   
   dprint(3, "Mission start optimization complete")
 end
