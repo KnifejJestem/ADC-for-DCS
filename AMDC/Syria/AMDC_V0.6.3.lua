@@ -724,18 +724,3 @@ Ctld:__Start(5)
 Ctld:AddTroopsCargo("Capture Squad", {"capture_squad"}, 5)
 
 Opszones = { Reneopszone, Beirutopszone, Basselopszone, Hatayopszone, Wujahopszone, Latakiaopszone }
-
--- ============================================================
--- Load Debug Tools and Dynamic Frontline System
--- ============================================================
-local scriptDir = [[C:\Users\Knifej\Desktop\ADC-for-DCS\AMDC\Syria\]]
-
--- Load Debug Tools (after MOOSE is initialized)
-TIMER:New(function()
-  assert(loadfile(scriptDir .. "DebugTools.lua"))()
-end):Start(10)
-
--- Load Dynamic Frontline System (after DebugTools)
-TIMER:New(function()
-  assert(loadfile(scriptDir .. "DynamicFrontline.lua"))()
-end):Start(15)
