@@ -100,7 +100,7 @@ Capture_b_infantry = GROUP:FindByName("capture_b_infantry")
 Capture_r_tank = GROUP:FindByName("capture_r_tank")
 Capture_r_infantry = GROUP:FindByName("capture_r_infantry")
 
-Opszones = { Reneopszone, Beirutopszone, Basselopszone, Hatayopszone, Wujahopszone, Latakiaopszone, Incirlikopszone }
+Opszones = { Reneopszone, Beirutopszone, Basselopszone, Hatayopszone, Wujahopszone, Latakiaopszone, Incirlikopszone, Larnacaopszone }
 Friendlyzones = {}
 Enemyzones = {}
 Samzones = {
@@ -459,7 +459,7 @@ local latakia_spawn_zones = {
 }
 
 Latakia = ZONE:FindByName("latakia")
-Latakiaopszone = OPSZONE:New(ZONE:FindByName("latakia"), coalition.side.BLUE)
+Latakiaopszone = OPSZONE:New(ZONE:FindByName("latakia"), coalition.side.RED)
 Latakiaopszone:Start()
 
 --[[                                                   
@@ -475,6 +475,12 @@ Latakiaopszone:Start()
 Incirlik = ZONE:FindByName("incirlik")
 Incirlikopszone = OPSZONE:New(ZONE:FindByName("incirlik"), coalition.side.BLUE)
 Incirlikopszone:Start()
+
+-- Larnaca variables
+
+Larnaca = ZONE:FindByName("larnaca")
+Larnacaopszone = OPSZONE:New(ZONE:FindByName("larnaca"), coalition.side.BLUE)
+Larnacaopszone:Start()
 
 -- Spawn SAM's
 
@@ -729,4 +735,4 @@ Ctld:__Start(5)
 
 Ctld:AddTroopsCargo("Capture Squad", {"capture_squad"}, 5)
 
-Opszones = { Reneopszone, Beirutopszone, Basselopszone, Hatayopszone, Wujahopszone, Latakiaopszone, Incirlikopszone }
+Opszones = { Reneopszone, Beirutopszone, Basselopszone, Hatayopszone, Wujahopszone, Latakiaopszone, Incirlikopszone, Larnacaopszone }
