@@ -77,8 +77,8 @@ DYNAMIC_FRONTLINE_CONFIG = {
   },
   
   -- Debug
-  debug = false,
-  traceLevel = 2,
+  debug = true,
+  traceLevel = 3,
 }
 
 -- ============================================================
@@ -154,7 +154,12 @@ end
 -- ============================================================
 
 function DynamicFrontline.CalculateBorder()
-  if not Opszones then return {} end
+  if not Opszones then 
+    dprint(2, "CalculateBorder: No OPSZONEs defined")
+    return {} 
+  end
+  
+  dprint(3, "CalculateBorder: Found %d OPSZONEs", #Opszones)
   
   local borderSegments = {}
   local processedPairs = {}
@@ -177,6 +182,11 @@ function DynamicFrontline.CalculateBorder()
               local pairKey = zoneA:GetName() .. "|" .. zoneB:GetName()
               if not processedPairs[pairKey] then
                 processedPairs[pairKey] = true
+                
+                dprint(3, "Border segment: %s (%s) <-> %s (%s) dist=%.0fkm", 
+                  zoneA:GetName(), ownerA == coalition.side.BLUE and "BLUE" or "RED",
+                  zoneB:GetName(), ownerB == coalition.side.BLUE and "BLUE" or "RED",
+                  dist/1000)
                 
                 -- Calculate midpoint for border line
                 local midX = (coordA.x + coordB.x) / 2
@@ -217,7 +227,7 @@ function DynamicFrontline.CalculateBorder()
     end
   end
   
-  dprint(3, "Calculated %d border segments", #borderSegments)
+  dprint(3, "CalculateBorder: Found %d border segments", #borderSegments)
   return borderSegments
 end
 
@@ -667,7 +677,7 @@ function DynamicFrontline.Update()
   end
   DynamicFrontline.lastUpdate = now
   
-  dprint(4, "=== Dynamic Frontline Update ===")
+  dprint(3, "=== Dynamic Frontline Update ===")
   
   -- Track ownership changes
   local ownershipChanged = DynamicFrontline.TrackZoneOwnership()
@@ -684,7 +694,7 @@ function DynamicFrontline.Update()
   DynamicFrontline.GenerateCASMissions(borderSegments)
   DynamicFrontline.ManageCASMissions()
   
-  dprint(4, "Update complete. Troops: B=%d R=%d, CAS: B=%d R=%d, Border segments: %d",
+  dprint(3, "Update complete. Troops: B=%d R=%d, CAS: B=%d R=%d, Border segments: %d",
     #DynamicFrontline.troopGroups.blue,
     #DynamicFrontline.troopGroups.red,
     #DynamicFrontline.casMissions.blue,
