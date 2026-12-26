@@ -1,5 +1,5 @@
 local ver = "0.6.3"
-local amdcdir = [[C:\Users\knife\Desktop\AMDC for DCS\AMDC-for-DCS\AMDC\Syria\]]
+local amdcdir = [[C:\Users\Knifej\Desktop\ADC-for-DCS\AMDC\Syria\]]
 
 -- Load main mission
 assert(loadfile(amdcdir .. "AMDC_V" .. ver .. ".lua"))()
