@@ -6,15 +6,12 @@ Usage:
     python scripts/build_miz.py <source.miz> [--version X.Y.Z]
 
 Takes an existing AMDC mission .miz and injects:
-  l10n/DEFAULT/init.lua             - entry point (DCS loads this automatically)
+  l10n/DEFAULT/init.lua  - entry point with all scripts embedded as strings
 
 All Lua code is embedded as long-bracket strings inside init.lua and executed
-via loadstring(), so NO filesystem access is needed - works regardless of where
-DCS looks for files.
+via loadstring(), so NO filesystem access is needed.
 
-Output: AMDC_Syria_rel_VX.X.X.miz  (ready to load in DCS server dashboard)
-
-No desanitization required - uses only DCS-provided Lua functions.
+Output: AMDC_Syria_rel_VX.X.X.miz
 """
 
 import zipfile
@@ -29,26 +26,9 @@ AMDC_DIR = os.path.join(REPO_ROOT, "AMDC", "Syria")
 
 
 def version_from_filename(filename):
-    """Extract version like 0.7.0 from AMDC_V0.7.0.miz"""
     base = os.path.basename(filename)
     m = re.search(r'AMDC_V(\d+\.\d+\.\d+)', base)
-    if m:
-        return m.group(1)
-    return None
-
-
-def find_mission_lua():
-    """Find AMDC_Syria.lua in AMDC/Syria/"""
-    lua_path = os.path.join(AMDC_DIR, "AMDC_Syria.lua")
-    if os.path.isfile(lua_path):
-        return lua_path
-    return None
-
-
-def read_file_content(path):
-    """Read a file and return its raw content."""
-    with open(path, "r", encoding="utf-8") as f:
-        return f.read()
+    return m.group(1) if m else None
 
 
 def build(source_miz, version=None, output=None):
@@ -56,45 +36,36 @@ def build(source_miz, version=None, output=None):
         print(f"ERROR: Source .miz not found: {source_miz}")
         sys.exit(1)
 
-    # Detect version
     if version is None:
         version = version_from_filename(source_miz)
     if version is None:
         print("ERROR: Could not detect version from filename. Use --version X.Y.Z")
         sys.exit(1)
 
-    # Find mission lua - REQUIRED
-    mission_lua = find_mission_lua()
-    if mission_lua is None:
-        print(f"ERROR: AMDC_Syria.lua not found in {AMDC_DIR}")
-        print()
-        print("  You need to place the mission Lua file here:")
-        print(f"    {os.path.join(AMDC_DIR, 'AMDC_Syria.lua')}")
-        print()
-        print("  This file contains the main mission logic (OPSZONEs, Ctld, zones, etc.)")
-        print("  and is required for the mission to work.")
-        print()
-        print("  If you don't have it, extract it from your existing mission or")
-        print("  copy it from a working installation.")
-        sys.exit(1)
+    # Read template and source files
+    template_path = os.path.join(AMDC_DIR, "init.lua")
+    amdc_path = os.path.join(AMDC_DIR, "AMDC_Syria.lua")
+    debug_path = os.path.join(AMDC_DIR, "DebugTools.lua")
+    frontline_path = os.path.join(AMDC_DIR, "DynamicFrontline.lua")
 
-    # Read all Lua file contents
-    amdc_content = read_file_content(mission_lua)
-    debugtools_path = os.path.join(AMDC_DIR, "DebugTools.lua")
-    dynamicfrontline_path = os.path.join(AMDC_DIR, "DynamicFrontline.lua")
+    for p in [template_path, amdc_path, debug_path, frontline_path]:
+        if not os.path.isfile(p):
+            print(f"ERROR: Required file not found: {p}")
+            sys.exit(1)
 
-    debugtools_content = ""
-    dynamicfrontline_content = ""
+    with open(template_path, "r", encoding="utf-8") as f:
+        template = f.read()
+    with open(amdc_path, "r", encoding="utf-8") as f:
+        amdc_code = f.read()
+    with open(debug_path, "r", encoding="utf-8") as f:
+        debug_code = f.read()
+    with open(frontline_path, "r", encoding="utf-8") as f:
+        frontline_code = f.read()
 
-    if os.path.isfile(debugtools_path):
-        debugtools_content = read_file_content(debugtools_path)
-    else:
-        print(f"WARNING: DebugTools.lua not found at {debugtools_path}")
-
-    if os.path.isfile(dynamicfrontline_path):
-        dynamicfrontline_content = read_file_content(dynamicfrontline_path)
-    else:
-        print(f"WARNING: DynamicFrontline.lua not found at {dynamicfrontline_path}")
+    # Substitute placeholders
+    init_lua = template.replace("{{AMDC_CODE}}", amdc_code)
+    init_lua = init_lua.replace("{{DEBUG_CODE}}", debug_code)
+    init_lua = init_lua.replace("{{FRONTLINE_CODE}}", frontline_code)
 
     # Output name
     if output is None:
@@ -102,96 +73,27 @@ def build(source_miz, version=None, output=None):
     output_path = os.path.join(REPO_ROOT, output)
     temp_path = output_path + ".tmp"
 
-    # Remove old output if it exists (handle Windows file locks)
     for path in (output_path, temp_path):
         if os.path.exists(path):
             try:
                 os.remove(path)
             except PermissionError:
                 print(f"WARNING: Could not remove {path} (file in use).")
-                print("         Close DCS or any process using this file and retry.")
                 sys.exit(1)
 
-    # Generate init.lua content with all scripts embedded as long-bracket strings
-    init_lua = f"""--[[
-  ============================================================================
-  ADC Mission - l10n/DEFAULT/init.lua (auto-generated by build_miz.py)
-  ============================================================================
-
-  MISSION ENTRY POINT - Loaded automatically by DCS from inside the .miz.
-
-  All Lua code is embedded as long-bracket strings and executed via loadstring(),
-  so NO filesystem access is needed. Works regardless of where DCS looks.
-
-  Loading order:
-    1. AMDC_Syria.lua        - main mission logic (OPSZONEs, Ctld, zones)
-    2. DebugTools.lua        - debug menu & testing tools
-    3. DynamicFrontline.lua  - dynamic border, troops, CAS, optimization
-  ============================================================================
---]]
-
--- Embedded script loader - executes code from memory, no file system needed
-local function loadEmbedded(name, code)
-  local func, err = loadstring(code, name)
-  if not func then
-    env.info("[ADC] ERROR loading " .. name .. ": " .. tostring(err))
-    return false
-  end
-  local ok, err2 = pcall(func)
-  if not ok then
-    env.info("[ADC] ERROR running " .. name .. ": " .. tostring(err2))
-    return false
-  end
-  env.info("[ADC] " .. name .. " loaded and executed successfully")
-  return true
-end
-
--- Step 1: Load main AMDC mission logic
-local amdcCode = [=[
-{amdc_content}
-]=]
-local ok1 = loadEmbedded("AMDC_Syria.lua", amdcCode)
-
--- Step 2: Load Debug Tools (after MOOSE initialized)
-if ok1 then
-  TIMER:New(function()
-    local debugCode = [=[
-{debugtools_content}
-]=]
-    loadEmbedded("DebugTools.lua", debugCode)
-  end):Start(10)
-end
-
--- Step 3: Load Dynamic Frontline System
-if ok1 then
-  TIMER:New(function()
-    local frontlineCode = [=[
-{dynamicfrontline_content}
-]=]
-    loadEmbedded("DynamicFrontline.lua", frontlineCode)
-  end):Start(15)
-end
-
-env.info("[ADC] Mission init.lua loading sequence started")
-"""
-
-    # Build the output .miz (write to temp file first to avoid lock issues)
+    # Build the output .miz
     with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED) as zout:
-        # First, copy all files from source .miz (skip ones we'll overwrite)
         override_names = {"l10n/DEFAULT/init.lua"}
         with zipfile.ZipFile(source_miz, "r") as zin:
             for item in zin.infolist():
                 if item.filename in override_names:
-                    continue  # we'll add our version below
-                data = zin.read(item.filename)
-                zout.writestr(item, data)
+                    continue
+                zout.writestr(item, zin.read(item.filename))
                 print(f"  Copied: {item.filename}")
 
-        # Add our init.lua at l10n/DEFAULT/init.lua
         zout.writestr("l10n/DEFAULT/init.lua", init_lua.encode("utf-8"))
-        print(f"  Added:  l10n/DEFAULT/init.lua (generated, all scripts embedded)")
+        print(f"  Added:  l10n/DEFAULT/init.lua (all scripts embedded)")
 
-    # Replace output with temp (atomic-ish on Windows)
     os.replace(temp_path, output_path)
 
     print()
@@ -205,8 +107,7 @@ env.info("[ADC] Mission init.lua loading sequence started")
     print("     (e.g., C:\\Users\\<you>\\Saved Games\\DCS\\Missions\\)")
     print("  2. Load it in DCS server dashboard or mission editor")
     print("  3. Debug tools auto-load after ~15 seconds")
-    print()
-    print("Access via F10 Radio Menu -> Debug Tools -> Dynamic Frontline")
+    print("  4. Access via F10 Radio Menu -> Debug Tools -> Dynamic Frontline")
     print("=" * 55)
 
 
@@ -214,21 +115,11 @@ def main():
     parser = argparse.ArgumentParser(
         description="Build release-ready .miz with embedded debug tools"
     )
-    parser.add_argument(
-        "source_miz",
-        help="Source AMDC mission .miz file (e.g., AMDC/Syria/AMDC_V0.7.0.miz)"
-    )
-    parser.add_argument(
-        "--version",
-        help="Version string (e.g., 0.7.0). Auto-detected from filename if omitted."
-    )
-    parser.add_argument(
-        "--output",
-        help="Output .miz filename (default: AMDC_Syria_rel_VX.X.X.miz)"
-    )
+    parser.add_argument("source_miz", help="Source .miz file")
+    parser.add_argument("--version", help="Version string (auto-detected if omitted)")
+    parser.add_argument("--output", help="Output .miz filename")
     args = parser.parse_args()
-
-    build(args.source_miz, version=args.version, output=args.output)
+    build(args.source_miz, args.version, args.output)
 
 
 if __name__ == "__main__":
