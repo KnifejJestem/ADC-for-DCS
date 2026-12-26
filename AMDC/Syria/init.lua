@@ -1,8 +1,7 @@
-local ver = "0.6.3"
-local amdcdir = [[C:\Users\Knifej\Desktop\ADC-for-DCS\AMDC\Syria\]]
+local amdcdir = [[l10n\DEFAULT\]]
 
 -- Load main mission
-assert(loadfile(amdcdir .. "AMDC_V" .. ver .. ".lua"))()
+assert(loadfile(amdcdir .. "AMDC_Syria.lua"))()
 
 -- Load Debug Tools (after MOOSE is initialized)
 -- Set DEBUG_CONFIG.enabled = false to disable
