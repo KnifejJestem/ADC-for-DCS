@@ -7,7 +7,7 @@ Usage:
 
 Takes an existing AMDC mission .miz and injects:
   l10n/DEFAULT/init.lua             - entry point (loads everything via relative paths)
-  l10n/DEFAULT/AMDC_VX.X.X.lua      - main mission logic (REQUIRED)
+  l10n/DEFAULT/AMDC_Syria.lua       - main mission logic (REQUIRED)
   l10n/DEFAULT/scripts/DebugTools.lua
   l10n/DEFAULT/scripts/DynamicFrontline.lua
 
@@ -36,10 +36,9 @@ def version_from_filename(filename):
     return None
 
 
-def find_mission_lua(version):
-    """Find AMDC_V{version}.lua in AMDC/Syria/"""
-    lua_name = f"AMDC_V{version}.lua"
-    lua_path = os.path.join(AMDC_DIR, lua_name)
+def find_mission_lua():
+    """Find AMDC_Syria.lua in AMDC/Syria/"""
+    lua_path = os.path.join(AMDC_DIR, "AMDC_Syria.lua")
     if os.path.isfile(lua_path):
         return lua_path
     return None
@@ -58,12 +57,12 @@ def build(source_miz, version=None, output=None):
         sys.exit(1)
 
     # Find mission lua - REQUIRED
-    mission_lua = find_mission_lua(version)
+    mission_lua = find_mission_lua()
     if mission_lua is None:
-        print(f"ERROR: AMDC_V{version}.lua not found in {AMDC_DIR}")
+        print(f"ERROR: AMDC_Syria.lua not found in {AMDC_DIR}")
         print()
         print("  You need to place the mission Lua file here:")
-        print(f"    {os.path.join(AMDC_DIR, f'AMDC_V{version}.lua')}")
+        print(f"    {os.path.join(AMDC_DIR, 'AMDC_Syria.lua')}")
         print()
         print("  This file contains the main mission logic (OPSZONEs, Ctld, zones, etc.)")
         print("  and is required for the mission to work.")
@@ -91,7 +90,7 @@ def build(source_miz, version=None, output=None):
     # Lua files to inject (from repo)
     lua_files = {
         "l10n/DEFAULT/init.lua": None,  # generated dynamically
-        f"l10n/DEFAULT/AMDC_V{version}.lua": mission_lua,
+        "l10n/DEFAULT/AMDC_Syria.lua": mission_lua,
         "l10n/DEFAULT/scripts/DebugTools.lua": os.path.join(AMDC_DIR, "DebugTools.lua"),
         "l10n/DEFAULT/scripts/DynamicFrontline.lua": os.path.join(AMDC_DIR, "DynamicFrontline.lua"),
     }
@@ -109,7 +108,7 @@ def build(source_miz, version=None, output=None):
   .miz is installed.
 
   Loading order:
-    1. AMDC_V{version}.lua   - main mission logic (OPSZONEs, Ctld, zones)
+    1. AMDC_Syria.lua        - main mission logic (OPSZONEs, Ctld, zones)
     2. DebugTools.lua        - debug menu & testing tools
     3. DynamicFrontline.lua  - dynamic border, troops, CAS, optimization
   ============================================================================
@@ -117,12 +116,12 @@ def build(source_miz, version=None, output=None):
 
 -- Load main AMDC mission logic
 local ok1, err1 = pcall(function()
-  assert(loadfile("l10n/DEFAULT/AMDC_V{version}.lua"))()
+  assert(loadfile("l10n/DEFAULT/AMDC_Syria.lua"))()
 end)
 if ok1 then
-  env.info("[ADC] AMDC_V{version}.lua loaded successfully")
+  env.info("[ADC] AMDC_Syria.lua loaded successfully")
 else
-  env.info("[ADC] ERROR loading AMDC_V{version}.lua: " .. tostring(err1))
+  env.info("[ADC] ERROR loading AMDC_Syria.lua: " .. tostring(err1))
 end
 
 -- Load Debug Tools (after MOOSE initialized)
